@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Helicopter Loading: an Anchor Chain mod for Sea Power.
+
+    Build against the stable branch (default) so the code can only use members both branches have:
+      dotnet build -c Release
+    Check it also compiles against the beta copy:
+      dotnet build -c Release -p:GameDlls=../../../decompile/game_dlls -p:OutDirName=beta-check
+
+    References are copies kept in the project (the game folder is read-only):
+      decompile/main/game_dlls   stable Managed folder (user copy)
+      decompile/game_dlls          beta Managed folder (user copy)
+      decompile/bepinex-core       BepInEx/core (user copy; 0Harmony.dll)
+      decompile/anchorchain        Anchor Chain Workshop DLL (user copy)
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>HelicopterLoading</AssemblyName>
+    <RootNamespace>HelicopterLoading</RootNamespace>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/_/</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>0.6.1</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GameDlls Condition="'$(GameDlls)' == ''">../../../decompile/main/game_dlls</GameDlls>
+    <OutDirName Condition="'$(OutDirName)' == ''">bin</OutDirName>
+    <HarmonyDll Condition="'$(HarmonyDll)' == ''">../../../decompile/bepinex-core/0Harmony.dll</HarmonyDll>
+    <AnchorChainDll Condition="'$(AnchorChainDll)' == ''">../../../decompile/anchorchain/3380210757_AnchorChain.dll</AnchorChainDll>
+    <OutputPath>../build/$(OutDirName)/</OutputPath>
+    <NoWarn>CS0618;CS0649;CS0169</NoWarn>
+  </PropertyGroup>
+  <!-- A release build: dotnet build -c Release -p:HlRelease=true. The developer workbench, its pictures and the
+       diagnostic log can't be switched on in it (HL_RELEASE in Plugin.cs). -->
+  <PropertyGroup Condition="'$(HlRelease)' == 'true'">
+    <DefineConstants>$(DefineConstants);HL_RELEASE</DefineConstants>
+    <!-- The same DLL, byte for byte, wherever it is built: the Workshop checks it against the published source. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Seapower-Scripts"><HintPath>$(GameDlls)/Seapower-Scripts.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameDlls)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameDlls)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Noesis.NoesisGUI"><HintPath>$(GameDlls)/Noesis.NoesisGUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(GameDlls)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameDlls)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(GameDlls)/UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(GameDlls)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(GameDlls)/UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(GameDlls)/UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ParadoxNotion"><HintPath>$(GameDlls)/ParadoxNotion.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UniRx"><HintPath>$(GameDlls)/UniRx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(HarmonyDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="AnchorChain"><HintPath>$(AnchorChainDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Unity-free figure library (figures/README.md), shared with tests/FigureTests; edited there, not here. -->
+    <Compile Include="../figures/*.cs" Link="figures/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- A real build (default output) copies the DLL into the test build folder made by tools/build_data.py (build/test/HelicopterLoading). -->
+  <Target Name="CopyToModFolder" AfterTargets="Build" Condition="'$(OutDirName)' == 'bin'">
+    <Copy SourceFiles="$(OutputPath)HelicopterLoading.dll" DestinationFolder="../build/test/HelicopterLoading" />
+  </Target>
+</Project>

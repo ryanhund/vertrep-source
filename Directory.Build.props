@@ -1,0 +1,11 @@
+<Project>
+  <!-- Settings for building the released DLL from this repository. The game's own files aren't included: copy them into lib/: the main-branch Sea Power_Data/Managed folder, 0Harmony.dll from BepInEx and AnchorChain.dll,
+       or point the three properties at them. -->
+  <PropertyGroup>
+    <HlRelease Condition="'$(HlRelease)' == ''">true</HlRelease>
+    <OutDirName Condition="'$(OutDirName)' == ''">release</OutDirName>
+    <GameDlls Condition="'$(GameDlls)' == ''">$(MSBuildThisFileDirectory)lib/Managed</GameDlls>
+    <HarmonyDll Condition="'$(HarmonyDll)' == ''">$(MSBuildThisFileDirectory)lib/0Harmony.dll</HarmonyDll>
+    <AnchorChainDll Condition="'$(AnchorChainDll)' == ''">$(MSBuildThisFileDirectory)lib/AnchorChain.dll</AnchorChainDll>
+  </PropertyGroup>
+</Project>
